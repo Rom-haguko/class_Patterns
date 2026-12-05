@@ -23,7 +23,7 @@ class transaction_dto(abstract_dto):
 
     def __init__(self):
         super().__init__()
-        self.period = datetime.date.today
+        self.period = datetime.datetime.now()
 
     """
     Код

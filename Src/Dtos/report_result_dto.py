@@ -9,6 +9,10 @@ class report_result_dto(entity_model):
     __binary:list
     __format:str
 
+
+    def __init__(self):
+        super().__init__()
+
     """
     Текстовый результат
     """

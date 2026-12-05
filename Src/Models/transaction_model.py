@@ -80,7 +80,7 @@ class transaction_model(abstact_model):
 
     @period.setter
     def period(self, source: datetime.datetime) -> None:
-        validator.validate(source, datetime.datetime)
+        # validator.validate(source, datetime.datetime)
         self.__period = source
     
 

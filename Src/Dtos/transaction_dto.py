@@ -15,14 +15,15 @@ class transaction_dto(abstract_dto):
     # Номенклатура
     __nomenclature_code:str = ""
     # Оборот
-    __turn:float 
+    __turn:float = 0
     # Период
-    __period: datetime.datetime
+    __period: datetime.datetime = None
     # Код
     __unique_code: str = ""
 
     def __init__(self):
         super().__init__()
+        self.period = datetime.date.today
 
     """
     Код
@@ -146,19 +147,9 @@ class transaction_dto(abstract_dto):
         cache[ domain.unique_code ] = domain
         return domain
     
-    
     """
-    Фабричный метод создания DTO из словаря
+    Фабричный метод для создания Dto
     """
     def from_dict(self, source: dict) -> "transaction_dto":
-        validator.validate(source, dict)
+        return super().from_dict(source)
     
-        dto = transaction_dto()
-        dto.unique_code = self.try_get_value("unique_code", source)
-        dto.value = self.try_get_value("value", source)
-        dto.period = self.try_get_value("period", source)
-        dto.storage_code = self.try_get_value("storage_code", source)
-        dto.range_code = self.try_get_value("range_code", source)
-        dto.nomenclature_code =  self.try_get_value("nomenclature_code", source)
-        
-        return dto    

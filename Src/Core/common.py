@@ -41,6 +41,28 @@ class common:
         return result
 
     """
+    Получить список полей с записью
+    """
+    @staticmethod
+    def get_writable_fields(source) -> list:
+        if source is None:
+            return []
+
+        result = []
+        items = list(filter(lambda x: not x.startswith("_") , dir(source))) 
+        
+        for item in items:
+
+            attribute = getattr(source.__class__, item, None)
+            if isinstance(attribute, property) and attribute.fset is not None :
+
+                value = getattr(source, item)
+                if not (isinstance(value, dict) or isinstance(value, list)):
+                    result.append(item)
+
+        return result
+    
+    """
     Получить описание доменной сущности 
     """
     @staticmethod

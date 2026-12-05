@@ -15,6 +15,9 @@ class storage_dto (abstract_dto):
     # Адрес
     __address: str = ""
 
+    def __init__(self):
+        super().__init__()
+
     """
     Код
     """

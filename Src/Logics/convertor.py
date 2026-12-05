@@ -40,6 +40,7 @@ class convertor(abstract_error):
       result = convertor.deserialize( source )
       if convertor.is_error:
           self.error_text +=  f"Ошибка при выполнении десериализации!\n{convertor.error_text}"
+          return None
       
       return result
 

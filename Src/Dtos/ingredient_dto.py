@@ -27,6 +27,9 @@ class ingredient_dto (abstract_dto):
     
     # Код единицы измерения
     __range_code: str = ""
+
+    def __init__(self):
+        super().__init__()
     
 
     """

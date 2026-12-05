@@ -8,23 +8,34 @@ from Src.Core.common import common
 from Src.Core.abstract_observabile import abstract_observabile
 from Src.Core.event_type import event_type
 from Src.Logics.observer import observer
+from Src.Logics.convertor import convertor
+from Src.Logics.mapping_factory import mapping_factory
+from Src.Core.abstract_error import abstract_error
 
 """
 Менеджер для работы с настройками
 """
-class settings_manager(abstract_manager, abstract_observabile):
+class settings_manager(abstract_manager, abstract_observabile, abstract_error):
     # Наименование файла по умолчанию
     __default_file_name:str = "settings.json"
     # Настройки
     __settings:settings_model = None
     # Загруженные сырые данные
     __data:list = [] 
+    # Конвертор
+    __convertor:convertor
+    # Преобразователь
+    __mapping:mapping_factory
 
 
     def __init__(self):
         super().__init__()
         self.__settings = settings_model()
+        self.__convertor = convertor()
+        self.__mapping = mapping_factory()
+        
         observer.add ( self )
+       
 
     # Singletone
     def __new__(cls):
@@ -36,6 +47,7 @@ class settings_manager(abstract_manager, abstract_observabile):
     Загрузка данных
     """
     def load(self, file_name:str = ""):
+        self.__error_text = ""
 
         # Определим название фала
         inner_file_name = file_name if file_name.strip() != "" else self.__default_file_name
@@ -56,7 +68,7 @@ class settings_manager(abstract_manager, abstract_observabile):
                     self.__settings = self.__create_default_data() 
                     observer.create( event_type.change_settings() )
         except Exception as ex:
-            raise  operation_exception(f"Ошибка при загрузке и обработке файла: {inner_file_name}. Детали: {ex}")      
+            self.set_exception( ex )
 
     """
     Модель настроек
@@ -69,28 +81,20 @@ class settings_manager(abstract_manager, abstract_observabile):
     Обработать загруженные данные
     """
     def build(self) -> bool:
+        self.__error_text = ""
+
         if len(self.__data) == 0:
               return False
 
         try: 
-            # Загружаем данные по организации
-            company = company_model()
-            fields = common.get_fields(company, True)
-            for field in fields:
-                key = f"company_{field}"
-                if key  in self.__data.keys():
-                    setattr( company, field, self.__data[key])
-
-            # Загружаем данные по настройкам
-            fields = common.get_fields(self.__settings, True)
-            for field in fields:
-                key = f"{field}"
-                if key in self.__data.keys():
-                    setattr( self.__settings, field, self.__data[key])
+            settings = self.__convertor.deserialize( self.__data ) 
+            if self.__convertor.is_error:
+                raise operation_exception(f"Невозможно загрузить и обработать настройки!\n{ self.__convertor.error_text }")
+            self.__settings = settings
 
             return True        
         except Exception as ex:
-            self.__inner_error = str(ex)
+            self.set_exception( ex )
             return False          
 
 

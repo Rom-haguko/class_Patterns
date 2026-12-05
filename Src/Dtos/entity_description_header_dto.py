@@ -10,6 +10,9 @@ class entity_description_header_dto:
     # Значение поля
     __value:str = ""
 
+    def __init__(self):
+        pass
+
     """
     Наименование поля
     """

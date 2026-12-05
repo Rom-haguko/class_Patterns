@@ -1,4 +1,5 @@
 from Src.Core.abstract_model import abstact_model
+from Src.Core.validator import validator
 
 
 """
@@ -20,5 +21,6 @@ class entity_model(abstact_model):
     @name.setter
     def name(self, value:str):
         self.__name = value.strip()
+
 
   

@@ -27,6 +27,9 @@ class company_dto (abstract_dto):
     # Вид собственности
     __ownership: str = ""
 
+    def __init__(self):
+        super().__init__()
+
     """
     Код
     """
@@ -69,7 +72,7 @@ class company_dto (abstract_dto):
 
     @bik.setter
     def bik(self, value: str) -> None:
-        self.__bik = value.strip()
+        self.__bik = value
 
     """
     Корреспондентский счет
@@ -80,7 +83,7 @@ class company_dto (abstract_dto):
 
     @corr_account.setter
     def corr_account(self, value: str) -> None:
-        self.__corr_account = value.strip()
+        self.__corr_account = value
 
     """
     Банковский счет
@@ -91,7 +94,7 @@ class company_dto (abstract_dto):
 
     @account.setter
     def account(self, value: str) -> None:
-        self.__account = value.strip()
+        self.__account = value
 
     """
     Вид собственности
@@ -102,7 +105,7 @@ class company_dto (abstract_dto):
 
     @ownership.setter
     def ownership(self, value: str) -> None:
-        self.__ownership = value.strip()
+        self.__ownership = value
 
     """
     Фабричный метод создания DTO из доменной модели

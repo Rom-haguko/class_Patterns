@@ -26,26 +26,36 @@ class crud_service(abstract_service, abstract_error):
     Добавить новую сущность
     """
     def add(self, type:str, item:abstact_model) -> bool: 
-        pass
+        validator.validate( item, abstact_model)
+        if not self.exists_key( item.unique_code ):
+            return False
 
-    """
-    Проверить наличие сущности
-    """
-    def exists(self, type:str, unigue_code:str) -> bool:
-        pass
+        if not self.__manager.exists_key( type ):
+            return False
+        
+        data = self.__manager.data [ type ]
+        data.append ( item )
+        self.__repository.registry( item )
 
+ 
     """
     Получить карточку сущности
     """
-    def get(self, type:str, unigue_code:str)-> abstact_model:
-        pass
+    def get(self, type:str, unique_code:str)-> abstact_model:
+        validator.validate( type, str)
+        if not self.exists_key( type ):
+            self.set_exception(f"Не найден указанный тип {type} в хранилище!")
+            return None
+
+        result = self.__repository.get ( unique_code )
+        return result
 
     """
     Получить список сущностей для указаного типа
     """    
     def list(self, type:str) -> list[abstact_model]:
-        types = self.__manager.domains().keys()
-        if type not in types:
+        validator.validate( type, str)
+        if not self.exists_key( type ):
             self.set_exception(f"Не найден указанный тип {type} в хранилище!")
             return []
 
@@ -55,6 +65,24 @@ class crud_service(abstract_service, abstract_error):
     """
     Удалить сущность
     """    
-    def delete(self, type:str, unigue_code:str) -> bool:
-        pass
+    def delete(self, type:str, unique_code:str) -> bool:
+        validator.validate( type, str)
+        if not self.__manager.exists_key( type ):
+            return False
 
+        data = self.__manager.data [ type ]    
+        item =  list(filter(lambda x: x.unique_code == unique_code , data)) 
+        if item is not None:
+            data.remove ( item )
+            self.__repository.delete( item )
+
+    """
+    Проверить существование ключа типа сущности
+    """
+    def exists_key(self, source:str) -> bool:
+        validator.validate( source, str)
+        items =  storage_manager.domains()
+        if source in items.keys():
+            return True
+        else:
+            return False

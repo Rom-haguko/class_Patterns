@@ -18,6 +18,9 @@ class range_dto (abstract_dto):
     # Код базовой единицы измерения
     __base_code: str = ""
 
+    def __init__(self):
+        super().__init__()
+
     """
     Код
     """

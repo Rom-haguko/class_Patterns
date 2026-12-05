@@ -6,7 +6,7 @@ from Src.Core.entity_model import entity_model
 class company_model(entity_model):
     __inn:int = 0
     __bic:str = 0
-    __corr_account:int = 0
+    __corr_account:str = ""
     __account:int = 0
     __ownership:str = ""
 
@@ -42,12 +42,12 @@ class company_model(entity_model):
 
     # Корреспондентский счет
     @property
-    def corr_account(self) -> int:
+    def corr_account(self) -> str:
         return self.__corr_account
         
     @corr_account.setter
-    def corr_account(self, value:int):
-        validator.validate(value, int, 11)
+    def corr_account(self, value:str):
+        validator.validate(value, str, 20)
         self.__corr_account = value
 
     # Банковский счет

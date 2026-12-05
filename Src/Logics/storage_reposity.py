@@ -55,6 +55,16 @@ class storage_repository:
             raise operation_exception(f"Не найдена доменная сущность по коду : {source}!")
 
     """
+    Проверить наличие объекта по его коду
+    """
+    def exists(self, source:str) -> bool:
+        if source in self.__data.keys():
+            return True
+        else:
+            return False
+
+
+    """
     Проверить возможность удаления
     """
     def can_delete(self, source: abstact_model) -> bool:

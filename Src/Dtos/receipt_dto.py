@@ -27,6 +27,7 @@ class receipt_dto (abstract_dto):
     __comments: str = ""
 
     def __init__(self) -> None:
+        super().__init__()
         # Инициализация пустого списка, чтобы избежать мутации класса
         if self.__items is None:
             self.__items = []

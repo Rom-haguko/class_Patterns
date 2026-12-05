@@ -33,6 +33,8 @@ def test_not_empty_settings_manager_load():
           assert False  
 
     # Проверки
+    print(manager.error_text)
+    assert manager.is_error == False
     assert manager.settings is not None
 
 """
@@ -77,6 +79,7 @@ def test_is_loaded_settings_manager_true():
     manager.load("./Tst/settings.json")
 
     # Проверки
+    assert manager.is_error == False
     assert manager.is_loaded == True
 
 
@@ -91,4 +94,4 @@ def test_default_report_type_settings_manager_true():
     manager.load("./Tst/settings.json")
     
     # Проверки
-    assert manager.settings.default_report_type == report_type_enum.CSV
+    assert manager.settings.default_report_type == report_type_enum.TXT

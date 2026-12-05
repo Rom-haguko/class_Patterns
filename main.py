@@ -6,6 +6,7 @@ from Src.Logics.settings_manager import settings_manager
 from Src.Logics.convertor import convertor
 from flask import request
 from Src.Logics.crud_service import crud_service
+from Src.Core.abstract_model import abstact_model
 
 # Необходимо установить pip install flask connexion
 # source venv/bin/activate
@@ -70,7 +71,23 @@ def get_entities():
     result = worker.serialize( source )
     return result, 200, {'Content-Type': 'text/json'}
 
-    
+"""
+Добавить новую запись
+"""
+@api.route("/api/append", methods=["PUT"])
+def append_entity():
+    data = request.get_json()
+    if "type" not in data:
+        return "Переданные данные не содержат ключ type!", 403, {'Content-Type': 'text/json'}
+
+    domain_type = data[ "type" ]
+    try:
+        domain = worker.deserialize( domain_type )
+        service.add ( domain_type, domain )
+        return None, 200, {'Content-Type': 'text/json'}
+    except Exception as ex:
+        return f"Ошибка при обработке данных!\n{ex}", 500, {'Content-Type': 'text/json'}
+
 
 if __name__ == "__main__":
     api.add_api('openapi.yaml')

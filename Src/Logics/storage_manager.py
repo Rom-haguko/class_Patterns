@@ -10,6 +10,7 @@ from Src.Models.receipt_model import receipt_model
 from Src.Core.common import common
 from Src.Logics.storage_reposity import storage_repository
 from Src.Models.transaction_model import transaction_model
+from Src.Core.abstract_model import abstact_model
 import datetime
 
 """
@@ -87,7 +88,7 @@ class storage_manager(abstract_manager):
     @staticmethod
     def domains() -> dict:
         return common.domains( storage_manager )
-
+            
 
     """
     Получить набор данных
@@ -114,7 +115,21 @@ class storage_manager(abstract_manager):
         for key in keys:
             self.__data[ key ] = []
 
-        self.__repository = storage_repository()    
+        self.__repository = storage_repository()   
+
+    """
+    Добавить набор данных
+    """
+    def append_range(self, storage_key:str, items: list[abstact_model]) -> None:
+        validator.validate( storage_key, str)
+        if len(items) > 0:
+            for item in items:
+                item.storage_key = storage_key
+
+            self.data[ storage_key ] = items
+            self.__repository.registry_range ( items )
+
+
 
     """
     Генерация данных
@@ -131,22 +146,19 @@ class storage_manager(abstract_manager):
         range_item.name = "Штуки"
 
         items =  [range_killogramm.base, range_killogramm, range_item]
-        self.data[ storage_manager.range_key() ] = items
-        self.__repository.registry_range ( items )
+        self.append_range(  storage_manager.range_key(), items )
 
         # Группы
         group = group_model.create_default_group()
         items =  [group]
-        self.data[ storage_manager.group_key() ] = items
-        self.__repository.registry_range( items )
+        self.append_range(  storage_manager.group_key(), items )
 
         # Склады
         storage = storage_model()
         storage.name = "Основной склад"
         storage.address = "Иркутск, ул. Высокого Полета, д.100"
         items = [storage]
-        self.data[ storage_manager.storage_key() ] = items
-        self.__repository.registry_range( items )
+        self.append_range(  storage_manager.storage_key(), items )
 
         # Номенклатура
         nomenclature_flour = nomenclature_model()
@@ -175,8 +187,7 @@ class storage_manager(abstract_manager):
         nomenclature_vanilin.range = range_killogramm.base
 
         items = [nomenclature_flour, nomenclature_sugar, nomenclature_oil, nomenclature_egg, nomenclature_vanilin]
-        self.data[ storage_manager.nomenclature_key() ] = items
-        self.__repository.registry_range( items )
+        self.append_range(  storage_manager.nomenclature_key(), items )
 
         # Создание рецепта "Вафли хрустящие в вафельнице" (10 порций)
         receipt = receipt_model()
@@ -226,14 +237,13 @@ class storage_manager(abstract_manager):
         ingredient_vanilin.netto = 5
         receipt.add(ingredient_vanilin)
 
-        # Сохранение рецепта в кеш
+        # Сохранение ингредиенты
         items = receipt.items
-        self.data[ storage_manager.ingredient_key()] = items
-        self.__repository.registry_range( items )
-        
+        self.append_range(  storage_manager.ingredient_key(), items )
+
+        # Сохраняем рецепты
         items =  [receipt]
-        self.data[ storage_manager.receipt_key() ] = items
-        self.__repository.registry_range( items )
+        self.append_range(  storage_manager.receipt_key(), items )
 
         # Транзакции
         # Поступления (turn > 0)
@@ -254,7 +264,7 @@ class storage_manager(abstract_manager):
             (nomenclature_vanilin, range_killogramm.base, -10.0, datetime.datetime(2026, 10, 7)),
         ]
 
-        transactions = []
+        items = []
         for nomenclature, range_unit, turn, period in incoming + outgoing:
             transaction = transaction_model()
             transaction.range = range_unit
@@ -262,10 +272,9 @@ class storage_manager(abstract_manager):
             transaction.nomenclature = nomenclature
             transaction.period = period
             transaction.storage = storage
-            transactions.append(transaction)
+            items.append(transaction)
 
-        self.data[storage_manager.transaction_key()] = transactions
-        self.__repository.registry_range(transactions)
+        self.append_range(  storage_manager.transaction_key(), items ) 
 
         return True
 

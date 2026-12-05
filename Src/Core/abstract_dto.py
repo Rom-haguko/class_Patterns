@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 from Src.Core.abstract_model import abstact_model
-from Src.Core.validator import validator
+from Src.Core.validator import validator, operation_exception
+from Src.Core.common import common
 
 
 """
@@ -27,7 +28,17 @@ class abstract_dto(ABC):
      """
      @abstractmethod 
      def from_dict(self, source:dict) -> "abstract_dto":
-          pass
+          validator.validate( source, dict )
+          instance = self.__class__()
+          fields = common.get_writable_fields( self )
+          for field in fields:
+               try:
+                    value = self.try_get_value( field, source)     
+                    setattr(instance, field, value)
+               except Exception as ex:
+                    raise operation_exception(f"Невозможно получить или записать свойсто: {field}. Значение: {value}\n{ex}")
+
+          return instance     
 
      """ Полное название класса (включая модули) """ 
      @property 

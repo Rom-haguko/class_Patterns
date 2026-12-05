@@ -12,6 +12,9 @@ class group_dto (abstract_dto):
     # Наименование
     __name: str = ""
 
+    def __init__(self):
+        super().__init__()
+
     """
     Код
     """

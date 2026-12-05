@@ -51,14 +51,13 @@ def test_deserialize_storage_manager():
         with open("storage_manager.json", 'r', encoding='utf-8') as file_instance:
             source = json.load(  file_instance )
             worker = convertor()
+    except Exception as ex:
+        assert False  
 
-            # Действие
-            result = worker.deserialize(source)
+    # Действие
+    result = worker.deserialize(source)
 
-            # Проверки
-            print (worker.error_text)
-            assert worker.is_error == False
-            assert result is not None
-            assert len(result) > 0 
-    except:
-        assert False        
+    # Проверки
+    assert worker.is_error == False
+    assert result is not None
+    assert len(result) > 0 

@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 import uuid
-from Src.Core.validator import argument_exception
+from Src.Core.validator import argument_exception, validator
 
 """
 Абстрактный класс для наследования моделей
@@ -9,6 +9,8 @@ from Src.Core.validator import argument_exception
 class abstact_model(ABC):
     # Уникальный код
     __unique_code:str
+    # Наименование группы в storage_manager
+    __storage_key:str = ""
 
     def __init__(self) -> None:
         super().__init__()
@@ -37,7 +39,9 @@ class abstact_model(ABC):
 
         return self.unique_code == value.unique_code
 
-    """ Полное название класса (включая модули) """ 
+    """ 
+    Полное название класса (включая модули) 
+    """ 
     @property 
     def type(self) -> str:
          return f"{self.__class__.__module__}.{self.__class__.__qualname__}"
@@ -46,5 +50,15 @@ class abstact_model(ABC):
     def type(self, value:str):
         pass
 
+    """
+    Код в группе данных storage_manager
+    """
+    @property    
+    def storage_key(self)-> str:
+        return self.__storage_key
+
+    @storage_key.setter
+    def storage_key(self, value:str) -> None:
+        self.__storage_key = value
 
 

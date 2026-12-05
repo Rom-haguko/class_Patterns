@@ -9,6 +9,7 @@ class entity_description_table_dto:
     __values:list[str]
 
     def __init__(self):
+        super().__init__()
         self.__columns = []
         self.__values = []
 

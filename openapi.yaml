@@ -94,3 +94,44 @@ paths:
                 type: object
               example:
                 detail: "Ошибка: Невозможно получить список сущностей!"
+
+  /api/append:
+    put:
+      summary: Добавить новую запись
+      description: Добавляет новую доменную сущность по ключу типа из JSON-тела.
+      operationId: main.append_entity
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - type
+              properties:
+                type:
+                  type: string
+                  description: Ключ типа сущности (например, range, group, storage).
+      responses:
+        '200':
+          description: Сущность успешно добавлена.
+          content:
+            text/json:
+              schema:
+                type: object
+        '400':
+          description: В теле нет обязательного ключа type или тело не JSON.
+          content:
+            text/json:
+              schema:
+                type: object
+              example:
+                detail: "Переданные данные не содержат ключ type!"
+        '500':
+          description: Внутренняя ошибка сервера при обработке данных.
+          content:
+            text/json:
+              schema:
+                type: object
+              example:
+                detail: "Ошибка при обработке данных!"

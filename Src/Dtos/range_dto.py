@@ -30,7 +30,7 @@ class range_dto (abstract_dto):
 
     @unique_code.setter
     def unique_code(self, value: str) -> None:
-        self.__unique_code = value.strip()
+        self.__unique_code = value
 
     """
     Наименование
@@ -41,7 +41,7 @@ class range_dto (abstract_dto):
 
     @name.setter
     def name(self, value: str) -> None:
-        self.__name = value.strip()
+        self.__name = value
 
     """
     Значение коэффициента
@@ -63,7 +63,7 @@ class range_dto (abstract_dto):
 
     @base_code.setter
     def base_code(self, value: str) -> None:
-        self.__base_code = value.strip()
+        self.__base_code = value
 
     """
     Фабричный метод создания DTO из доменной модели
@@ -105,14 +105,6 @@ class range_dto (abstract_dto):
     Фабричный метод создания DTO из словаря
     """
     def from_dict(self, source: dict) -> "range_dto":
-        validator.validate(source, dict)
-
-        dto = range_dto()
-        dto.unique_code = self.try_get_value("unique_code", source)
-        dto.name = self.try_get_value("name", source)
-        dto.value = self.try_get_value("value", source)
-        dto.base_code = self.try_get_value("base_code", source)
-
-        return dto
+        return super().from_dict( source )
 
     

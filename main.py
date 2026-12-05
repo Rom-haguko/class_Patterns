@@ -33,6 +33,10 @@ service = crud_service(storage_manager)
 
 
 """
+Common API
+"""
+
+"""
 Получить отчет в формате по умолчанию
 """
 @api.route("/api/get_default_report", methods=["GET"])
@@ -64,17 +68,22 @@ def get_type_entities():
 """
 Получить список сущностей
 """
-@api.route("/api/get_entities", methods=["GET"])
+@api.route("/api/list", methods=["GET"])
 def get_entities():
     key = request.args.get('type')
     source = service.list( key )
     result = worker.serialize( source )
     return result, 200, {'Content-Type': 'text/json'}
 
+
+"""
+CRUD API
+"""
+
 """
 Добавить новую запись
 """
-@api.route("/api/append", methods=["PUT"])
+@api.route("/api/append", methods=["POST"])
 def append_entity():
     data = request.get_json()
     if "type" not in data:
@@ -84,9 +93,67 @@ def append_entity():
     try:
         domain = worker.deserialize( domain_type )
         service.add ( domain_type, domain )
-        return None, 200, {'Content-Type': 'text/json'}
+        return "{}", 200, {'Content-Type': 'text/json'}
     except Exception as ex:
         return f"Ошибка при обработке данных!\n{ex}", 500, {'Content-Type': 'text/json'}
+
+
+"""
+Получить карточку сущности
+"""
+@api.route("/api/get_entity", methods=["GET"])
+def get_entity():
+    try:
+        type_key = request.args.get('type')
+        unique_code = request.args.get('unique_code')
+
+        domain = service.get(type_key, unique_code)
+        if domain is None:
+            return f"Сущность с кодом {unique_code} не найдена!", 404, {'Content-Type': 'text/json'}
+
+        result = worker.serialize( domain )
+        return result, 200, {'Content-Type': 'text/json'}
+    except Exception as ex:
+        return f"Ошибка при получении сущности!\n{ex}", 500, {'Content-Type': 'text/json'}
+
+
+"""
+Обновить сущность
+"""
+@api.route("/api/update", methods=["PATCH"])
+def update_entity():
+    try:
+        data = request.get_json()
+        if "storage_key" not in data:
+            return "Переданные данные не содержат ключ storage_key!", 403, {'Content-Type': 'text/json'}
+
+        type_key = data["storage_key"]
+        domain = worker.deserialize(data)
+        if domain is None:
+            return "Ошибка десериализации!", 400, {'Content-Type': 'text/json'}
+
+        result = service.update(type_key, domain)
+        if not result:
+            return f"Сущность с кодом {domain.unique_code} не найдена!", 404, {'Content-Type': 'text/json'}
+
+        return "{}", 200, {'Content-Type': 'text/json'}
+    except Exception as ex:
+        return f"Ошибка при обновлении сущности!\n{ex}", 500, {'Content-Type': 'text/json'}
+
+
+"""
+Удалить сущность
+"""
+@api.route("/api/delete", methods=["DELETE"])
+def delete_entity():
+    try:
+        type_key = request.args.get('type')
+        unique_code = request.args.get('unique_code')
+
+        service.delete(type_key, unique_code)
+        return "{}", 200, {'Content-Type': 'text/json'}
+    except Exception as ex:
+        return f"Ошибка при удалении сущности!\n{ex}", 500, {'Content-Type': 'text/json'}
 
 
 if __name__ == "__main__":

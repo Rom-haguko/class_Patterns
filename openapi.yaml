@@ -8,12 +8,20 @@ servers:
   - url: http://localhost:8080
     description: Local development server
 
+tags:
+  - name: Common
+    description: Общие методы API
+  - name: CRUD
+    description: CRUD операции с сущностями
+
 paths:
   /api/get_default_report:
     get:
       summary: Получить отчет по сущности
       description: Генерирует отчет для конкретного объекта по его уникальному коду.
       operationId: main.get_default_report
+      tags:
+        - Common
       parameters:
         - name: type
           in: query
@@ -47,6 +55,8 @@ paths:
       summary: Получить список типов сущностей
       description: Возвращает список типов сущностей
       operationId: main.get_type_entities
+      tags:
+        - Common
       responses:
         '200':
           description: Возвращает список типов сущностей в формате JSON.
@@ -65,11 +75,13 @@ paths:
               example:
                 detail: "Ошибка: Невозможно получить список доменных сущностей!"
 
-  /api/get_entities:
+  /api/list:
     get:
       summary: Получить список сущностей
       description: Возвращает список сущностей по ключу типа.
       operationId: main.get_entities
+      tags:
+        - CRUD
       parameters:
         - name: type
           in: query
@@ -96,10 +108,12 @@ paths:
                 detail: "Ошибка: Невозможно получить список сущностей!"
 
   /api/append:
-    put:
+    post:
       summary: Добавить новую запись
       description: Добавляет новую доменную сущность по ключу типа из JSON-тела.
       operationId: main.append_entity
+      tags:
+        - CRUD
       requestBody:
         required: true
         content:
@@ -135,3 +149,139 @@ paths:
                 type: object
               example:
                 detail: "Ошибка при обработке данных!"
+
+  /api/get_entity:
+    get:
+      summary: Получить карточку сущности
+      description: Возвращает карточку конкретной сущности по ключу типа и уникальному коду.
+      operationId: main.get_entity
+      tags:
+        - CRUD
+      parameters:
+        - name: type
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Ключ типа сущности.
+        - name: unique_code
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Уникальный код сущности.
+      responses:
+        '200':
+          description: Карточка сущности в формате JSON.
+          content:
+            text/json:
+              schema:
+                type: object
+        '404':
+          description: Сущность не найдена.
+          content:
+            text/json:
+              schema:
+                type: object
+              example:
+                detail: "Сущность с кодом ... не найдена!"
+        '500':
+          description: Внутренняя ошибка сервера.
+          content:
+            text/json:
+              schema:
+                type: object
+              example:
+                detail: "Ошибка при получении сущности!"
+
+  /api/update:
+    patch:
+      summary: Обновить сущность
+      description: Обновляет существующую доменную сущность. storage_key — ключ типа сущности, type — DTO тип для десериализации.
+      operationId: main.update_entity
+      tags:
+        - CRUD
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - storage_key
+                - type
+              properties:
+                storage_key:
+                  type: string
+                  description: Ключ типа сущности в storage_manager (например, 3_range_model).
+                type:
+                  type: string
+                  description: Тип DTO для десериализации.
+              description: Объект с storage_key, type и полями обновляемой сущности.
+      responses:
+        '200':
+          description: Сущность успешно обновлена.
+          content:
+            text/json:
+              schema:
+                type: object
+        '400':
+          description: В теле нет обязательного ключа storage_key или ошибка десериализации.
+          content:
+            text/json:
+              schema:
+                type: object
+              example:
+                detail: "Переданные данные не содержат ключ storage_key!"
+        '404':
+          description: Сущность не найдена.
+          content:
+            text/json:
+              schema:
+                type: object
+              example:
+                detail: "Сущность с кодом ... не найдена!"
+        '500':
+          description: Внутренняя ошибка сервера.
+          content:
+            text/json:
+              schema:
+                type: object
+              example:
+                detail: "Ошибка при обновлении сущности!"
+
+  /api/delete:
+    delete:
+      summary: Удалить сущность
+      description: Удаляет сущность по ключу типа и уникальному коду.
+      operationId: main.delete_entity
+      tags:
+        - CRUD
+      parameters:
+        - name: type
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Ключ типа сущности.
+        - name: unique_code
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Уникальный код сущности.
+      responses:
+        '200':
+          description: Сущность успешно удалена.
+          content:
+            text/json:
+              schema:
+                type: object
+        '500':
+          description: Внутренняя ошибка сервера.
+          content:
+            text/json:
+              schema:
+                type: object
+              example:
+                detail: "Ошибка при удалении сущности!"

@@ -4,6 +4,7 @@ from Src.Logics.storage_reposity import storage_repository
 from Src.Core.validator import validator
 from Src.Core.abstract_error import abstract_error
 from Src.Core.abstract_model import abstact_model
+from Src.Core.common import common
 
 
 """
@@ -27,10 +28,11 @@ class crud_service(abstract_service, abstract_error):
     """
     def add(self, type:str, item:abstact_model) -> bool: 
         validator.validate( item, abstact_model)
-        if not self.exists_key( item.unique_code ):
+        # Не добавлять дубликат
+        if self.exists_key( item.unique_code ):
             return False
 
-        if not self.__manager.exists_key( type ):
+        if type not in self.__manager.data:
             return False
         
         data = self.__manager.data [ type ]
@@ -67,14 +69,38 @@ class crud_service(abstract_service, abstract_error):
     """    
     def delete(self, type:str, unique_code:str) -> bool:
         validator.validate( type, str)
-        if not self.__manager.exists_key( type ):
+        if type not in self.__manager.data:
             return False
 
         data = self.__manager.data [ type ]    
-        item =  list(filter(lambda x: x.unique_code == unique_code , data)) 
+        item = next((x for x in data if x.unique_code == unique_code), None)
         if item is not None:
             data.remove ( item )
             self.__repository.delete( item )
+
+    """
+    Обновить сущность
+    """    
+    def update(self, type:str, source:abstact_model) -> bool:
+        validator.validate( source, abstact_model)
+        if type not in self.__manager.data:
+            return False
+
+        # Находим запись в данных хранилища
+        data = self.__manager.data[type]
+        item = next((x for x in data if x.unique_code == source.unique_code), None)
+        if item is None:
+            return False
+
+        # Копируем все изменяемые поля из source в item (кроме unique_code)
+        fields = common.get_writable_fields( source )
+        for field in fields:
+            if field == 'unique_code':
+                continue
+            value = getattr( source, field )
+            setattr( item, field, value )
+
+        return True
 
     """
     Проверить существование ключа типа сущности

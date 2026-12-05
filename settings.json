@@ -1,6 +1,9 @@
 {
-    "company_name":"ООО Ромашка",
-    "boss_name" : "Воловиков Александр Сергеевич",
-    "company_inn" : 123456789999,
-    "default_report_type": 1
+    "boss_name":"Воловиков Александр СЕргеевич",
+    "account_name":"Петрова Зинаида Павловна",
+    "first_start": true,
+    "default_report_type": "TXT",
+    "type": "Src.Dtos.settings_dto.settings_dto",
+    "company_name":"ООО <Ромашка>",
+    "report_type":"TXT"
 }

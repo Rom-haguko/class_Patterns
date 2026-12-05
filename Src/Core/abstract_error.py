@@ -19,8 +19,16 @@ class abstract_error(ABC):
 
     @error_text.setter
     def error_text(self, value:str) -> None:
-        validator.validate (value, str)
-        self.__error_text = value.strip()
+        if value is None:
+            self.__error_text = ""
+        else:    
+            self.__error_text = value
+
+    """
+    Очистить ошибку
+    """
+    def clear(self):
+        self.__error_text = ""
 
     """
     Флаг есть ошибка

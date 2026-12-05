@@ -37,6 +37,8 @@ class convertor(abstract_error):
           raise operation_exception("Для десериализации требуется заполненный словарь!")
           
       convertor = self.__factory.create( source )
+      convertor.clear()
+      
       result = convertor.deserialize( source )
       if convertor.is_error:
           self.error_text +=  f"Ошибка при выполнении десериализации!\n{convertor.error_text}"

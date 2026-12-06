@@ -65,6 +65,11 @@ def get_type_entities():
     result = worker.serialize( source )
     return result, 200, {'Content-Type': 'text/json'}
 
+
+"""
+CRUD API
+"""
+
 """
 Получить список сущностей
 """
@@ -74,11 +79,6 @@ def get_entities():
     source = service.list( key )
     result = worker.serialize( source )
     return result, 200, {'Content-Type': 'text/json'}
-
-
-"""
-CRUD API
-"""
 
 """
 Добавить новую запись
@@ -101,7 +101,7 @@ def append_entity():
 """
 Получить карточку сущности
 """
-@api.route("/api/get_entity", methods=["GET"])
+@api.route("/api/get", methods=["GET"])
 def get_entity():
     try:
         type_key = request.args.get('type')
